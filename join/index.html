@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You're invited · Good Puppy Points</title>
+<meta name="description" content="Your partner invited you to Good Puppy Points. Get the app and pair with their code.">
+<meta name="theme-color" content="#fdfcfa">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="You're invited to Good Puppy Points 💌">
+<meta property="og:description" content="Tap to pair up. A little game, just for you two.">
+<meta property="og:image" content="https://sceran.github.io/good-puppy-points/assets/icon-512.png">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .invite { display: grid; justify-items: center; text-align: center; gap: 14px; padding: 36px 0 72px; }
+  .invite h1 { font-size: clamp(36px, 7vw, 56px); }
+  .invite .lede { margin: 0 auto; }
+  .code-card {
+    margin-top: 10px; padding: 22px 26px 18px; border-radius: 30px;
+    background: var(--plus1); display: grid; gap: 6px; justify-items: center;
+  }
+  .code-card small { font: 700 15px/1 var(--hand); color: var(--ink-soft); }
+  .code { font: 800 clamp(40px, 12vw, 60px)/1 var(--hand); letter-spacing: 0.18em; padding-left: 0.18em; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+  .steps-small { margin: 18px 0 0; padding: 0; list-style: none; color: var(--ink-soft); display: grid; gap: 6px; }
+  .note { color: var(--ink-soft); font-size: 15px; min-height: 1.4em; margin: 4px 0 0; }
+  button.pill { border: 0; cursor: pointer; font-family: var(--sans); }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="brand" href="../" aria-label="Good Puppy Points home">
+    <picture>
+      <source media="(max-width: 480px)" srcset="../assets/symbol.svg">
+      <img src="../assets/logo.svg" width="150" height="52" alt="Good Puppy Points">
+    </picture>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="../#help">Help</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../terms/">Terms</a>
+  </nav>
+</header>
+
+<main class="invite wrap">
+  <p class="eyebrow">For two consenting adults · 18+</p>
+  <h1>You're <span class="hand">invited.</span></h1>
+  <p class="lede">Your partner wants to play Good Puppy Points with you. Get the app, then pair with their code.</p>
+
+  <div class="code-card" id="codeCard" hidden>
+    <small>their pair code</small>
+    <div class="code" id="code" aria-live="polite"></div>
+  </div>
+
+  <div class="actions">
+    <a class="pill pill-ink" id="getApp" href="https://apps.apple.com/app/id6840932304">Get it on the App Store</a>
+    <button class="pill pill-soft" id="copy" type="button" hidden>Copy code</button>
+    <a class="pill pill-note" id="openApp" href="goodpuppy://join" hidden>I have the app</a>
+  </div>
+  <p class="note" id="note"></p>
+
+  <ol class="steps-small">
+    <li>1. Get Good Puppy Points</li>
+    <li>2. Tap “I have a code”</li>
+    <li>3. Enter the code above</li>
+  </ol>
+</main>
+
+<footer class="foot wrap">
+  <span>© 2026 Good Puppy Points</span>
+  <nav aria-label="Footer">
+    <a href="../#help">Help</a>
+    <a href="../privacy/">Privacy Policy</a>
+    <a href="../terms/">Terms of Use</a>
+  </nav>
+</footer>
+
+<script>
+(() => {
+  const raw = new URLSearchParams(location.search).get("code") || "";
+  const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  const note = document.getElementById("note");
+  let redirect = null;
+  if (code.length === 6) {
+    document.getElementById("code").textContent = code;
+    document.getElementById("codeCard").hidden = false;
+    const copy = document.getElementById("copy");
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      clearTimeout(redirect);
+      try {
+        await navigator.clipboard.writeText(code);
+        note.textContent = "Copied. Paste it after you open the app.";
+      } catch (e) {
+        note.textContent = "Your code is " + code + ".";
+      }
+    });
+    const open = document.getElementById("openApp");
+    open.href = "goodpuppy://join?code=" + code;
+    open.hidden = false;
+  }
+  // If this page shows up on an iPhone, the app isn't installed yet: head to the App Store.
+  const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  if (iOS) {
+    note.textContent = "Opening the App Store…";
+    redirect = setTimeout(() => { location.href = document.getElementById("getApp").href; }, 3500);
+    ["openApp", "codeCard"].forEach((id) => document.getElementById(id).addEventListener("click", () => {
+      clearTimeout(redirect);
+      note.textContent = "";
+    }));
+  }
+})();
+</script>
+</body>
+</html>
